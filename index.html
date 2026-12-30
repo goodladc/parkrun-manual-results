@@ -223,6 +223,7 @@
 				if (currentID === "") {
 					currentRow.remove();
 					currentRow = null;
+					document.getElementById("confirmButton").classList.remove("ready");
 				} else {
 					currentRow.cells[0].textContent = "A" + currentID;
 				}
