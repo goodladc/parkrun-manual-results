@@ -8,6 +8,7 @@
 		<title>parkrun manual results</title>
 		
 		<style>
+		
 			body {
 				font-family: "Trebuchet MS", sans-serif;
 				margin: 0;
@@ -16,16 +17,19 @@
 				flex-direction: column;
 				min-height: 100dvh;
 			}
+			
 			header {
 				background-color: #403F7C;
 				color: white;
-				font-size: 12px;
+				font-size: clamp(12px, 4vw, 20px);
 				text-align: center;
 			}
+			
 			h1 {
 				margin: 0;
 				padding: 12px 0;
 			}
+			
 			#keypad {
 				display: grid;
 				grid-template-columns: repeat(3, 1fr);
@@ -37,6 +41,7 @@
 				padding: 10px;
 				border-radius: 12px;
 			}
+			
 			#keypad button {
 				background-color: #30363D;
 				color: white;
@@ -46,9 +51,62 @@
 				border-radius: 8px;
 				height: min(65px, 8dvh);
 			}
+			
 			#confirmButton.ready {
 				background-color: #2E8B57;
 			}
+			
+			#resultsSection {
+				display: flex;
+				flex-direction: column;
+				flex: 1;
+				min-height: 0;
+				margin: 0 10px 10px;
+			}
+
+			#resultsHeader,
+			#resultsTable {
+				width: 100%;
+				table-layout: fixed;
+				border-collapse: collapse;
+			}
+
+			#resultsHeader th {
+				background-color: #403F7C;
+				color: white;
+				padding: 10px 5px;
+				font-size: 18px;
+				text-align: center;
+			}
+
+			#resultsHeader th:first-child,
+			#resultsTable td:first-child {
+				width: 60%;
+			}
+
+			#resultsHeader th:last-child,
+			#resultsTable td:last-child {
+				width: 40%;
+			}
+
+			#resultsScroll {
+				flex: 1;
+				min-height: 0;
+				overflow-y: auto;
+				border: 1px solid #403F7C;
+			}
+
+			#resultsTable td {
+				padding: 8px 5px;
+				border-bottom: 1px solid #ccc;
+				font-size: 18px;
+				text-align: center;
+			}
+			
+			#resultsHeader th.active {
+				background-color: #2E8B57;
+			}
+			
 		</style>
 		
 	</head>
@@ -76,6 +134,26 @@
 			<button onclick="deleteDigit()">⌫</button>
 			<button onclick="showDigit(0)">0</button>
 			<button id="confirmButton" onclick="confirmNumber()">✓</button>
+
+		</div>
+				
+		<div id="resultsSection">
+
+			<table id="resultsHeader">
+				<thead>
+					<tr>
+						<th id="idHeading" class="active">parkrun ID</th>
+						<th id="positionHeading">Position</th>
+					</tr>
+				</thead>
+			</table>
+
+			<div id="resultsScroll">
+				<table id="resultsTable">
+					<tbody id="resultsBody">
+					</tbody>
+				</table>
+			</div>
 
 		</div>
 		
@@ -106,12 +184,13 @@
 					wakeLock = null;
 					console.log("Screen Wake Lock released");
 				}
-				document.addEventListener("visibilitychange", function() {
-					if (document.visibilityState === "visible" && resultsEntered) {
-						keepScreenAwake();
-					}
-				});
 			}
+
+			document.addEventListener("visibilitychange", function() {
+				if (document.visibilityState === "visible" && resultsEntered) {
+					keepScreenAwake();
+				}
+			});
 
 			function showDigit(digit) {
 
