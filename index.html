@@ -114,7 +114,7 @@
 	<body>
 
 		<header>
-			<h1>parkrun manual results 3</h1>
+			<h1>parkrun manual results 4</h1>
 		</header>
 		
 		<div id="keypad">
@@ -166,6 +166,7 @@
 			let currentRow = null;
 			let enteringPosition = false;
 			let currentPosition = "";
+			let usedIDs = new Set();
 			
 			async function keepScreenAwake() {
 				if (wakeLock !== null && !wakeLock.released) return;
@@ -287,9 +288,15 @@
 					if (currentID === "") {
 						return;
 					}
+					
+					if (usedIDs.has(currentID)) {
+						alert("This parkrun ID has already been entered!");
+						return;
+					}
 
 					// Move to the Position column
 					enteringPosition = true;
+					usedIDs.add(currentID);
 
 					document.getElementById("idHeading").classList.remove("active");
 					document.getElementById("positionHeading").classList.add("active");
