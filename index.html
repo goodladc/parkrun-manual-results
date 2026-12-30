@@ -163,6 +163,7 @@
 			let wakeLock = null;
 			let currentID = "";
 			let currentRow = null;
+			let enteringPosition = false;
 			
 			async function keepScreenAwake() {
 				if (wakeLock !== null && !wakeLock.released) return;
@@ -228,6 +229,15 @@
 			}	
 			
 			function confirmNumber() {
+
+				if (currentID === "") {
+					return;
+				}
+
+				enteringPosition = true;
+
+				document.getElementById("idHeading").classList.remove("active");
+				document.getElementById("positionHeading").classList.add("active");
 
 			}
 			
