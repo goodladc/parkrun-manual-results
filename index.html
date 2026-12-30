@@ -107,6 +107,47 @@
 				background-color: #2E8B57;
 			}
 			
+			.hidden {
+				display: none !important;
+			}
+
+			#warningOverlay {
+				position: fixed;
+				inset: 0;
+				background-color: rgba(0, 0, 0, 0.45);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				z-index: 1000;
+			}
+
+			#warningBox {
+				background-color: #FBE4D5;
+				color: #333;
+				padding: 25px;
+				border-radius: 12px;
+				width: 80%;
+				max-width: 320px;
+				text-align: center;
+				box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+			}
+
+			#warningMessage {
+				font-size: 20px;
+				font-weight: bold;
+				margin-bottom: 20px;
+			}
+
+			#warningOK {
+				background-color: #403F7C;
+				color: white;
+				border: none;
+				border-radius: 8px;
+				padding: 10px 35px;
+				font-size: 20px;
+				cursor: pointer;
+			}
+			
 		</style>
 		
 	</head>
@@ -114,7 +155,7 @@
 	<body>
 
 		<header>
-			<h1>parkrun manual results 4</h1>
+			<h1>parkrun manual results 5</h1>
 		</header>
 		
 		<div id="keypad">
@@ -157,6 +198,13 @@
 
 		</div>
 		
+		<div id="warningOverlay" class="hidden">
+			<div id="warningBox">
+				<div id="warningMessage"></div>
+				<button id="warningOK" onclick="closeWarning()">OK</button>
+			</div>
+		</div>
+		
 		<script>
 		
 			let resultsEntered = false;
@@ -167,6 +215,15 @@
 			let enteringPosition = false;
 			let currentPosition = "";
 			let usedIDs = new Set();
+			
+			function showWarning(message) {
+				document.getElementById("warningMessage").textContent = message;
+				document.getElementById("warningOverlay").classList.remove("hidden");
+			}
+
+			function closeWarning() {
+				document.getElementById("warningOverlay").classList.add("hidden");
+			}
 			
 			async function keepScreenAwake() {
 				if (wakeLock !== null && !wakeLock.released) return;
@@ -290,7 +347,7 @@
 					}
 					
 					if (usedIDs.has(currentID)) {
-						alert("This parkrun ID has already been entered!");
+						showWarning("This parkrun ID has already been entered!");
 						return;
 					}
 
