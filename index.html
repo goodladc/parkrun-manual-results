@@ -265,20 +265,37 @@
 			
 			function confirmNumber() {
 
-				if (currentID === "") {
-					return;
+				if (enteringPosition) {
+
+					if (currentPosition === "" || Number(currentPosition) === 0) {
+						return;
+					}
+
+					// Finish the current row
+					enteringPosition = false;
+					currentID = "";
+					currentPosition = "";
+					currentRow = null;
+
+					// Highlight the parkrun ID heading
+					document.getElementById("positionHeading").classList.remove("active");
+					document.getElementById("idHeading").classList.add("active");
+
+				} else {
+
+					if (currentID === "") {
+						return;
+					}
+
+					// Move to the Position column
+					enteringPosition = true;
+
+					document.getElementById("idHeading").classList.remove("active");
+					document.getElementById("positionHeading").classList.add("active");
 				}
 
-				enteringPosition = true;
+				// Return the tick button to grey
 				document.getElementById("confirmButton").classList.remove("ready");
-
-				document.getElementById("idHeading").classList.remove("active");
-				document.getElementById("positionHeading").classList.add("active");
-
-			}
-			
-			function changeNumber(amount) {
-
 			}
 			
 		</script>
