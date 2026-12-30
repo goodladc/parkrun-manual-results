@@ -156,7 +156,7 @@
 	<body>
 
 		<header>
-			<h1>parkrun manual results 6</h1>
+			<h1>parkrun manual results 7</h1>
 		</header>
 		
 		<div id="keypad">
@@ -216,6 +216,7 @@
 			let enteringPosition = false;
 			let currentPosition = "";
 			let usedIDs = new Set();
+			let usedPositions = new Set();
 			
 			function showWarning(message) {
 				document.getElementById("warningMessage").textContent = message;
@@ -330,6 +331,13 @@
 					if (currentPosition === "" || Number(currentPosition) === 0) {
 						return;
 					}
+					
+					if (usedPositions.has(Number(currentPosition))) {
+						showWarning("This finishing position has\nalready been entered!");
+						return;
+					}
+					
+					usedPositions.add(Number(currentPosition));
 
 					// Finish the current row
 					enteringPosition = false;
