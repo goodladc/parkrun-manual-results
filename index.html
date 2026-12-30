@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+	<head>
+		
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>parkrun finish tokens</title>
+		
+		<style>
+			body {
+				font-family: "Trebuchet MS", sans-serif;
+				margin: 0;
+				background-color: white;
+				display: flex;
+				flex-direction: column;
+				min-height: 100dvh;
+			}
+			header {
+				background-color: #403F7C;
+				color: white;
+				text-align: center;
+			}
+			h1 {
+				margin: 0;
+				padding: 12px 0;
+			}
+			.number-controls {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				margin: 10px 30px;
+			}
+			.number-controls button {
+				width: 40px;
+				height: 40px;
+				background: none;
+				border: none;
+				cursor: pointer;
+				position: relative;
+			}
+			.number-controls button::after {
+				content: "";
+				display: block;
+				width: 14px;
+				height: 14px;
+				border-top: 4px solid #403F7C;
+				border-right: 4px solid #403F7C;
+				transform: translate(-50%, -50%) rotate(45deg);
+				position: absolute;
+				top: 50%;
+				left: 50%;
+			}
+			#decrease::after {
+				transform: translate(-50%, -50%) rotate(-135deg);
+			}
+			#numberDisplay {
+				background-color: #FBE4D5;
+				border: 2px solid #333;
+				width: 50%;
+				height: 50px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-weight: 700;
+				font-size: 40px;
+			}
+			#qrArea {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				text-align: center;
+				font-size: 28px;
+				flex: 1;
+			}
+			#keypad {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 10px;
+				width: 90%;
+				max-width: 360px;
+				margin: 10px auto 10px;
+				background-color: #20252B;
+				padding: 10px;
+				border-radius: 12px;
+			}
+			#keypad button {
+				background-color: #30363D;
+				color: white;
+				font-family: inherit;
+				font-size: 32px;
+				border: none;
+				border-radius: 8px;
+				height: min(65px, 8dvh);
+			}
+			#confirmButton.ready {
+				background-color: #2E8B57;
+			}
+		</style>
+		
+	</head>
+
+	<body>
+
+		<header>
+			<h1>parkrun finish tokens</h1>
+		</header>
+		
+		<div class="number-controls">
+
+			<button id="decrease" onclick="changeNumber(-1)" aria-label="Decrease number"></button>
+
+			<div id="numberDisplay"></div>
+
+			<button id="increase" onclick="changeNumber(1)" aria-label="Increase number"></button>
+
+		</div>
+		
+		<div id="qrArea">
+			<strong>Enter your<br>token number</strong>
+		</div>
+		
+		<div id="keypad">
+
+			<button onclick="showDigit(1)">1</button>
+			<button onclick="showDigit(2)">2</button>
+			<button onclick="showDigit(3)">3</button>
+
+			<button onclick="showDigit(4)">4</button>
+			<button onclick="showDigit(5)">5</button>
+			<button onclick="showDigit(6)">6</button>
+
+			<button onclick="showDigit(7)">7</button>
+			<button onclick="showDigit(8)">8</button>
+			<button onclick="showDigit(9)">9</button>
+
+			<button onclick="deleteDigit()">⌫</button>
+			<button onclick="showDigit(0)">0</button>
+			<button id="confirmButton" onclick="confirmNumber()">✓</button>
+
+		</div>
+		
+		<script src="qrcode.min.js"></script>
+		
+		<script>
+		
+			let qrDisplayed = false;
+			let touchStartX = 0;
+			let wakeLock = null;
+			
+			async function keepScreenAwake() {
+				if (wakeLock !== null && !wakeLock.released) return;
+				if (!('wakeLock' in navigator)) {
+					console.log("Wake Lock not supported");
+					return;
+				}
+
+				try {
+					wakeLock = await navigator.wakeLock.request('screen');
+					console.log("Screen Wake Lock activated");
+				} catch (err) {
+					console.log("Wake Lock failed:", err);
+				}
+			}
+			
+			async function allowScreenSleep() {
+				if (wakeLock !== null) {
+					await wakeLock.release();
+					wakeLock = null;
+					console.log("Screen Wake Lock released");
+				}
+				document.addEventListener("visibilitychange", function() {
+					if (document.visibilityState === "visible" && qrDisplayed) {
+						keepScreenAwake();
+					}
+				});
+			}
+
+			function showDigit(digit) {
+
+				let display = document.getElementById("numberDisplay");
+				
+				if (qrDisplayed) {
+					display.textContent = "";
+					document.getElementById("qrArea").innerHTML = "";
+					qrDisplayed = false;
+					allowScreenSleep();
+				}
+				
+				if (digit === 0 && display.textContent === "") {
+					return;
+				}
+
+				let currentNumber = Number(display.textContent) || 0;
+
+				let newNumber = currentNumber * 10 + digit;
+				
+				if (newNumber > 9999) {
+					return;
+				}
+
+				display.textContent = newNumber;
+				updateTick();
+
+			}
+			
+			function deleteDigit() {
+				let display = document.getElementById("numberDisplay");
+
+				if (qrDisplayed) {
+					document.getElementById("qrArea").innerHTML = "";
+					qrDisplayed = false;
+					allowScreenSleep();
+				}
+
+				let currentNumber = Number(display.textContent) || 0;
+
+				display.textContent = Math.floor(currentNumber / 10) || "";
+				
+				if (display.textContent === "") {
+					document.getElementById("qrArea").innerHTML = "<strong>Enter your<br>token number</strong>";
+				}
+
+				updateTick();
+			}	
+			
+			function confirmNumber() {
+				let number = document.getElementById("numberDisplay").textContent;
+
+				if (number === "") {
+					return;
+				}
+
+				let qrText = "P" + number.padStart(4, "0");
+
+				let qrArea = document.getElementById("qrArea");
+
+				qrArea.innerHTML = "";
+
+				let qrSize = Math.min(
+					qrArea.clientWidth - 25,
+					qrArea.clientHeight - 25,
+					200
+				);
+
+				new QRCode(qrArea, {
+					text: qrText,
+					width: qrSize,
+					height: qrSize,
+					colorDark: "#000000",
+					colorLight: "#ffffff"
+				});
+
+				document.getElementById("confirmButton").classList.remove("ready");
+				qrDisplayed = true;
+				keepScreenAwake();
+			}
+			
+			function changeNumber(amount) {
+
+				let display = document.getElementById("numberDisplay");
+				let currentNumber = Number(display.textContent);
+
+				if (!currentNumber) {
+					return;
+				}
+
+				let newNumber = currentNumber + amount;
+
+				if (newNumber < 1 || newNumber > 9999) {
+					return;
+				}
+
+				display.textContent = newNumber;
+
+				confirmNumber();
+			}
+			
+			function updateTick() {
+				let number = document.getElementById("numberDisplay").textContent;
+				let tick = document.getElementById("confirmButton");
+
+				tick.classList.toggle("ready", number !== "");
+			}
+			
+			document.getElementById("qrArea").addEventListener("touchstart", function(event) {
+				touchStartX = event.touches[0].clientX;
+			});
+			
+			document.getElementById("qrArea").addEventListener("touchend", function(event) {
+
+				let touchEndX = event.changedTouches[0].clientX;
+
+				let distance = touchEndX - touchStartX;
+
+				if (distance < -50) {
+					changeNumber(1);
+				}
+
+				if (distance > 50) {
+					changeNumber(-1);
+				}
+
+			});
+
+		</script>
+		
+	</body>
+
+</html>
