@@ -113,7 +113,7 @@
 	<body>
 
 		<header>
-			<h1>parkrun manual results 2</h1>
+			<h1>parkrun manual results 3</h1>
 		</header>
 		
 		<div id="keypad">
@@ -161,6 +161,8 @@
 			let resultsEntered = false;
 			let touchStartX = 0;
 			let wakeLock = null;
+			let currentID = "";
+			let currentRow = null;
 			
 			async function keepScreenAwake() {
 				if (wakeLock !== null && !wakeLock.released) return;
