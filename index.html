@@ -193,9 +193,35 @@
 
 			function showDigit(digit) {
 
+				if (currentID === "") {
+
+					currentRow = document.createElement("tr");
+
+					currentRow.innerHTML = "<td></td><td></td>";
+
+					document.getElementById("resultsBody").prepend(currentRow);
+				}
+
+				currentID += digit;
+
+				currentRow.cells[0].textContent = "A" + currentID;
+
 			}
 			
 			function deleteDigit() {
+
+				if (currentID === "") {
+					return;
+				}
+
+				currentID = currentID.slice(0, -1);
+
+				if (currentID === "") {
+					currentRow.remove();
+					currentRow = null;
+				} else {
+					currentRow.cells[0].textContent = "A" + currentID;
+				}
 
 			}	
 			
